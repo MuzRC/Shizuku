@@ -20,12 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
-      attestations: write
-      artifact-metadata: write
 
     env:
-      KEYSTORE: ${{ secrets.KEYSTORE }}
+      KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
 
     outputs:
       versionName: ${{ steps.buildWithGradle.outputs.versionName }}
@@ -35,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.prerelease && 'beta' || 'master' }}
+          ref: ${{ inputs.prerelease && 'beta' || github.ref_name }}
           submodules: 'recursive'
           fetch-depth: 0
 
@@ -47,26 +44,26 @@ jobs:
 
       - name: Validate Signing Config
         run: |
-          if [ "${{ inputs.debug }}" = "false" ] && [ "$KEYSTORE" = "" ]; then
-            echo "::error::Signing secrets not configured. Signing secrets are required for release builds."
+          if [ "${{ inputs.debug }}" = "false" ] && [ -z "$KEYSTORE" ]; then
+            echo "::error::Signing secrets not configured. Pastikan secret KEYSTORE_BASE64 sudah diisi."
             exit 1
           fi
 
       - name: Create signing.properties
         if: ${{ !inputs.debug && env.KEYSTORE != '' }}
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_ALIAS_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
-          echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
-          echo KEYSTORE_ALIAS_PASSWORD='${{ secrets.KEYSTORE_ALIAS_PASSWORD }}' >> signing.properties
-          echo KEYSTORE_FILE=../key.jks >> signing.properties
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > key.jks
+          printf 'KEYSTORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD" > signing.properties
+          printf 'KEYSTORE_ALIAS=%s\n' "$KEYSTORE_ALIAS" >> signing.properties
+          printf 'KEYSTORE_ALIAS_PASSWORD=%s\n' "$KEYSTORE_ALIAS_PASSWORD" >> signing.properties
+          printf 'KEYSTORE_FILE=../key.jks\n' >> signing.properties
+          printf '%s' "$KEYSTORE" | tr -d '\n\r ' | base64 --decode > key.jks
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
-        with:
-          build-scan-publish: true
-          build-scan-terms-of-use-url: "https://gradle.com/terms-of-service"
-          build-scan-terms-of-use-agree: "yes"
 
       - name: Build with Gradle
         id: buildWithGradle
@@ -86,7 +83,7 @@ jobs:
           [ "${{ inputs.prerelease }}" = "true" ] && CMD="$CMD -Pbeta"
 
           eval $CMD
-          FILE=$(ls "$APK_DIR"/*.apk)
+          FILE=$(ls "$APK_DIR"/*.apk | head -n 1)
 
           VERSION=$(echo "$(basename "$FILE")" | sed -E 's/^shizuku-(.*)-(debug|release)\.apk/\1/')
 
@@ -110,12 +107,6 @@ jobs:
           name: ${{ steps.buildWithGradle.outputs.artifactName }}
           path: ${{ steps.buildWithGradle.outputs.filePath }}
 
-      - name: Attest Build Provenance
-        if: ${{ success() && !inputs.debug }}
-        uses: actions/attest-build-provenance@v3
-        with:
-          subject-path: manager/build/outputs/apk/release/*.apk
-
   release:
     if: ${{ !inputs.debug }}
     needs: [build]
@@ -132,10 +123,14 @@ jobs:
       - name: Create Release Tag
         run: |
           VERSION="${{ needs.build.outputs.versionName }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag "$VERSION" -m "Release version $VERSION"
-          git push origin "$VERSION"
+          if git rev-parse "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION sudah wujud, langkau langkah cipta tag."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "$VERSION" -m "Release version $VERSION"
+            git push origin "$VERSION"
+          fi
 
       - name: Download Artifact
         uses: actions/download-artifact@v7
@@ -150,4 +145,6 @@ jobs:
         run: |
           FLAGS="--draft"
           [ "${{ inputs.prerelease }}" = "true" ] && FLAGS="$FLAGS --prerelease"
-          gh release create "$RELEASE_VERSION" files/*.apk $FLAGS
+          if ! gh release create "$RELEASE_VERSION" files/*.apk $FLAGS; then
+            gh release create "${RELEASE_VERSION}-r${{ github.run_number }}" files/*.apk $FLAGS
+          fi
