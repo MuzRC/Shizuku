@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.utils.ConnectionLogManager
 
 abstract class AuthenticatedReceiver : BroadcastReceiver() {
 
@@ -23,12 +24,15 @@ abstract class AuthenticatedReceiver : BroadcastReceiver() {
         val authToken = intent.getStringExtra("auth")
         val expectedToken = ShizukuSettings.getAuthToken()
 
+        val caller = intent.getStringExtra("source")?.takeIf { it.isNotBlank() } ?: "EXTERNAL_INTENT"
         if (authToken.isNullOrEmpty()) {
+            ConnectionLogManager.logError("AUTH_MISSING", caller, "Rejected ${intent.action}: missing 'auth' extra")
             context.notify(
                 R.string.notification_auth_missing_title,
                 R.string.notification_auth_missing_message
             )
         } else if (authToken != expectedToken) {
+            ConnectionLogManager.logError("AUTH_INVALID", caller, "Rejected ${intent.action}: invalid 'auth' token")
             context.notify(
                 R.string.notification_auth_invalid_title,
                 R.string.notification_auth_invalid_message

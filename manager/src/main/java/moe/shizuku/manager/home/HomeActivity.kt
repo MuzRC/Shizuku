@@ -29,6 +29,7 @@ import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.settings.SettingsActivity
 import moe.shizuku.manager.utils.AppIconCache
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.CustomTabsHelper
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.SettingsHelper
@@ -146,6 +147,7 @@ abstract class HomeActivity : AppBarActivity() {
 
             val startWadb = it.getBooleanExtra(HomeActivity.EXTRA_START_SERVICE_VIA_WADB, false)
             if (startWadb) {
+                ConnectionLogManager.recordStartTrigger("PAIRING_NOTIF", "Start requested via pairing notification")
                 val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 nm.cancel(AdbPairingService.NOTIFICATION_ID)
                 StartWirelessAdbViewHolder.start(this, lifecycleScope)
@@ -157,6 +159,7 @@ abstract class HomeActivity : AppBarActivity() {
         super.onResume()
         checkServerStatus()
         appsModel.load()
+        adapter.updateData()
     }
 
     override fun onPause() {
@@ -237,6 +240,7 @@ abstract class HomeActivity : AppBarActivity() {
                     MaterialAlertDialogBuilder(this)
                         .setMessage(R.string.dialog_stop_message)
                         .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                            ConnectionLogManager.recordStopTrigger("HOME_STOP_BUTTON", "User tapped Stop Shizuku in menu")
                             ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPING)
                             runCatching { Shizuku.exit() }
                         }

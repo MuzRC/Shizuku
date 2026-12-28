@@ -18,6 +18,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.receiver.ShizukuReceiverStarter
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.SettingsPage
 import moe.shizuku.manager.utils.ShizukuStateMachine
 import java.util.concurrent.atomic.AtomicBoolean
@@ -26,6 +27,7 @@ class WatchdogService : Service() {
 
     private val stateListener: (ShizukuStateMachine.State) -> Unit = {
         if (it == ShizukuStateMachine.State.CRASHED) {
+            ConnectionLogManager.recordStartTrigger("WATCHDOG", "Detected CRASHED; requesting auto-restart")
             showCrashNotification()
             ShizukuReceiverStarter.start(applicationContext)
         }
@@ -34,6 +36,7 @@ class WatchdogService : Service() {
     override fun onCreate() {
         super.onCreate()
         isRunning.set(true)
+        ConnectionLogManager.logStatus("WATCHDOG_ON", "WATCHDOG", "WatchdogService started")
         ShizukuStateMachine.addListener(stateListener)
     }
 
@@ -60,6 +63,7 @@ class WatchdogService : Service() {
     override fun onDestroy() {
         ShizukuStateMachine.removeListener(stateListener)
         isRunning.set(false)
+        ConnectionLogManager.logStatus("WATCHDOG_OFF", "WATCHDOG", "WatchdogService stopped")
         ShizukuSettings.setWatchdog(applicationContext, false)
         super.onDestroy()
     }

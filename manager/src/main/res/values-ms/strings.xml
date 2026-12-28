@@ -295,4 +295,29 @@
     <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> mempunyai sokongan Shizuku moden, tetapi ia meminta Shizuku warisan. Ini mungkin kerana Shizuku tidak berjalan, sila semak dalam aplikasi Shizuku.<p>Legasi Shizuku telah ditamatkan sejak Mac 2019.]]></string>
     <string name="dialog_requesting_legacy_button_open_shizuku">Buka Shizuku</string>
     <string name="wadb_notification_attempt_now">Cuba sekarang</string>
+    <!-- Connection Log -->
+    <string name="connection_log_title">Log sambungan</string>
+    <string name="home_connection_log_title">Log sambungan</string>
+    <string name="home_connection_log_description">Jejak siapa pencetus mula/henti Shizuku dan punca jika Shizuku gagal bermula.</string>
+    <string name="home_connection_log_empty_summary">Belum ada rekod sambungan.</string>
+    <string name="home_connection_log_latest">Terkini: %1$s</string>
+    <string name="home_connection_log_button_open">Buka log</string>
+    <string name="connection_log_filter_all">Semua</string>
+    <string name="connection_log_filter_start_stop">Mula / Henti</string>
+    <string name="connection_log_filter_status">Status</string>
+    <string name="connection_log_filter_errors">Ralat</string>
+    <string name="connection_log_action_refresh">Muat semula</string>
+    <string name="connection_log_action_copy">Salin</string>
+    <string name="connection_log_action_export">Eksport .txt</string>
+    <string name="connection_log_action_clear">Kosongkan</string>
+    <string name="connection_log_empty">Tiada rekod log sambungan untuk penapis ini.</string>
+    <string name="connection_log_empty_short">Log kosong</string>
+    <string name="connection_log_count">Memaparkan %1$d daripada %2$d rekod</string>
+    <string name="connection_log_trigger_label">Pencetus / Sumber: %1$s</string>
+    <string name="connection_log_refreshed">Log dimuat semula</string>
+    <string name="connection_log_cleared">Log sambungan dikosongkan</string>
+    <string name="connection_log_clear_confirm_title">Kosongkan log sambungan?</string>
+    <string name="connection_log_clear_confirm_message">Semua sejarah sambungan yang disimpan akan dipadam.</string>
+    <string name="connection_log_export_failed">Gagal mengeksport log: %1$s</string>
+
 </resources>

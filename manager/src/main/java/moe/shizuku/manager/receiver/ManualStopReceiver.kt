@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.R
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.ShizukuStateMachine
 import rikka.shizuku.Shizuku
 
@@ -12,8 +13,13 @@ class ManualStopReceiver : AuthenticatedReceiver() {
     override fun onAuthenticated(context: Context, intent: Intent) {
         val applicationId = BuildConfig.APPLICATION_ID
         if (intent.action != "${applicationId}.STOP") return
-        if (!ShizukuStateMachine.isRunning()) return
+        val caller = intent.getStringExtra("source")?.takeIf { it.isNotBlank() } ?: "EXTERNAL_STOP_INTENT"
+        if (!ShizukuStateMachine.isRunning()) {
+            ConnectionLogManager.logStop(caller, "Stop intent ignored: state is ${ShizukuStateMachine.get()}", "STOP_IGNORED")
+            return
+        }
 
+        ConnectionLogManager.recordStopTrigger(caller, "Received ${intent.action}")
         ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPING)
         runCatching { Shizuku.exit() }
     }

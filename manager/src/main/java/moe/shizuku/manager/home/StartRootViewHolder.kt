@@ -12,6 +12,7 @@ import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeStartRootBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.starter.StarterActivity
+import moe.shizuku.manager.utils.ConnectionLogManager
 import rikka.html.text.HtmlCompat
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
@@ -40,6 +41,7 @@ class StartRootViewHolder(private val binding: HomeStartRootBinding, root: View)
     }
 
     private fun onStartClicked(v: View) {
+        ConnectionLogManager.recordStartTrigger("HOME_UI_ROOT", "User tapped Start/Restart via Root")
         val context = v.context
         val intent = Intent(context, StarterActivity::class.java).apply {
             putExtra(StarterActivity.EXTRA_IS_ROOT, true)

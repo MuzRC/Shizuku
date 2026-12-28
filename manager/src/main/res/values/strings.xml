@@ -310,4 +310,29 @@
     <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
     <string name="wadb_notification_attempt_now">Attempt now</string>
 
+    <!-- Connection Log -->
+    <string name="connection_log_title">Connection log</string>
+    <string name="home_connection_log_title">Connection log</string>
+    <string name="home_connection_log_description">Track who triggered Shizuku start/stop and diagnose failed start attempts.</string>
+    <string name="home_connection_log_empty_summary">No connection records yet.</string>
+    <string name="home_connection_log_latest">Latest: %1$s</string>
+    <string name="home_connection_log_button_open">Open log</string>
+    <string name="connection_log_filter_all">All</string>
+    <string name="connection_log_filter_start_stop">Start / Stop</string>
+    <string name="connection_log_filter_status">Status</string>
+    <string name="connection_log_filter_errors">Errors</string>
+    <string name="connection_log_action_refresh">Refresh</string>
+    <string name="connection_log_action_copy">Copy</string>
+    <string name="connection_log_action_export">Export .txt</string>
+    <string name="connection_log_action_clear">Clear</string>
+    <string name="connection_log_empty">No connection logs match this filter yet.</string>
+    <string name="connection_log_empty_short">Log is empty</string>
+    <string name="connection_log_count">Showing %1$d of %2$d entries</string>
+    <string name="connection_log_trigger_label">Trigger / Source: %1$s</string>
+    <string name="connection_log_refreshed">Log refreshed</string>
+    <string name="connection_log_cleared">Connection log cleared</string>
+    <string name="connection_log_clear_confirm_title">Clear connection log?</string>
+    <string name="connection_log_clear_confirm_message">All saved connection history will be deleted.</string>
+    <string name="connection_log_export_failed">Failed to export log: %1$s</string>
+
 </resources>

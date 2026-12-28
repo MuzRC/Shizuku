@@ -3,6 +3,7 @@ package moe.shizuku.manager.home
 import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import moe.shizuku.manager.management.AppsViewModel
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.recyclerview.IdBasedRecyclerViewAdapter
@@ -29,6 +30,7 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
         private const val ID_ADB_PERMISSION_LIMITED = 7L
         private const val ID_AUTOMATION = 8L
         private const val ID_STEALTH = 9L
+        private const val ID_CONNECTION_LOG = 10L
     }
 
     override fun onCreateCreatorPool(): IndexCreatorPool {
@@ -66,6 +68,8 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
 
             addItem(StartAdbViewHolder.CREATOR, null, ID_START_ADB)
         }
+        addItem(ConnectionLogViewHolder.CREATOR, ConnectionLogManager.getLatestSummaryText(), ID_CONNECTION_LOG)
+
         addItem(AutomationViewHolder.CREATOR, null, ID_AUTOMATION)
 
         addItem(StealthViewHolder.CREATOR, null, ID_STEALTH)

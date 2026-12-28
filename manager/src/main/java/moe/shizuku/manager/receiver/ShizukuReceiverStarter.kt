@@ -19,6 +19,7 @@ import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
 import moe.shizuku.manager.starter.Starter
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.SettingsPage
 import moe.shizuku.manager.utils.ShizukuStateMachine
@@ -38,19 +39,38 @@ object ShizukuReceiverStarter {
     }
 
     fun start(context: Context, forceStart: Boolean = false) {
-        if ((UserHandleCompat.myUserId() > 0 || ShizukuStateMachine.isRunning()) && !forceStart) return
+        val trigger = ConnectionLogManager.lastStartTrigger
+        if (UserHandleCompat.myUserId() > 0 && !forceStart) {
+            ConnectionLogManager.logError("START_BLOCKED", trigger, "Blocked: non-primary user (userId=${UserHandleCompat.myUserId()})")
+            return
+        }
+        if (ShizukuStateMachine.isRunning() && !forceStart) {
+            ConnectionLogManager.logStart(trigger, "Skipped: Shizuku is already RUNNING", "START_SKIPPED")
+            return
+        }
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
+            ConnectionLogManager.logStart(trigger, "Dispatching background rootStart()")
             rootStart(context)
         } else if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || EnvironmentUtils.isTelevision() || EnvironmentUtils.getAdbTcpPort() > 0)
             && ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB) {
                 if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
+                    ConnectionLogManager.logStart(
+                        trigger,
+                        "Enqueuing AdbStartWorker (tcpPort=${EnvironmentUtils.getAdbTcpPort()}, wifiRequired=${EnvironmentUtils.isWifiRequired()})"
+                    )
                     AdbStartWorker.enqueue(context)
                     updateNotification(context, WorkerState.AWAITING_WIFI)
                 } else {
+                    ConnectionLogManager.logError("START_BLOCKED", trigger, "Missing WRITE_SECURE_SETTINGS permission")
                     showPermissionErrorNotification(context)
                 }
         } else {
+            ConnectionLogManager.logError(
+                "START_BLOCKED",
+                trigger,
+                "Background start unsupported (lastMode=${ShizukuSettings.getLastLaunchMode()}, sdk=${Build.VERSION.SDK_INT}, tcpPort=${EnvironmentUtils.getAdbTcpPort()})"
+            )
             Log.w(AppConstants.TAG, "Background start not supported")
         }
     }
@@ -114,6 +134,7 @@ object ShizukuReceiverStarter {
 
     private fun rootStart(context: Context) {
         if (!Shell.getShell().isRoot) {
+            ConnectionLogManager.logError("START_BLOCKED", ConnectionLogManager.lastStartTrigger, "rootStart failed: no root permission")
             //NotificationHelper.notify(context, AppConstants.NOTIFICATION_ID_STATUS, AppConstants.NOTIFICATION_CHANNEL_STATUS, R.string.notification_service_start_no_root)
             Shell.getCachedShell()?.close()
             return
@@ -123,6 +144,7 @@ object ShizukuReceiverStarter {
             ShizukuStateMachine.set(ShizukuStateMachine.State.STARTING)
             Shell.cmd(Starter.internalCommand).exec()
         } catch (e: Exception) {
+            ConnectionLogManager.logError("START_FAILED", ConnectionLogManager.lastStartTrigger, "rootStart error: ${e.message ?: e.javaClass.simpleName}")
             Log.e(AppConstants.TAG, "Failed to start Shizuku with root", e)
             ShizukuStateMachine.update()
         }

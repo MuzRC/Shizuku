@@ -128,6 +128,10 @@
             android:name=".starter.StarterActivity"
             android:label="@string/starter" />
         <activity
+            android:name=".log.ConnectionLogActivity"
+            android:exported="false"
+            android:label="@string/connection_log_title" />
+        <activity
             android:name=".settings.BugReportDialogActivity"
             android:theme="@style/Theme.App.DialogHost"
             android:taskAffinity=""

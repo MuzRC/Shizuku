@@ -18,6 +18,7 @@ import moe.shizuku.manager.adb.AdbClient
 import moe.shizuku.manager.adb.AdbKey
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.starter.Starter
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.ShizukuStateMachine
 
@@ -28,6 +29,10 @@ object AdbStarter {
         }
 
         try {
+            ConnectionLogManager.logStart(
+                ConnectionLogManager.lastStartTrigger,
+                "AdbStarter.startAdb(port=$port, tcpMode=${ShizukuSettings.getTcpMode()}, tcpPort=${ShizukuSettings.getTcpPort()})"
+            )
             ShizukuStateMachine.set(ShizukuStateMachine.State.STARTING)
             log?.invoke("Starting with wireless adb...\n")
         
@@ -35,7 +40,10 @@ object AdbStarter {
                 val key = runCatching { AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku") }
                     .getOrElse {
                         if (it is CancellationException) throw it
-                        else throw AdbKeyException(it)
+                        else {
+                            ConnectionLogManager.logError("ADB_KEY_ERROR", ConnectionLogManager.lastStartTrigger, it.message ?: it.javaClass.simpleName)
+                            throw AdbKeyException(it)
+                        }
                     }
 
                 var activePort = port
@@ -51,6 +59,7 @@ object AdbStarter {
                         log?.invoke("\nRestarting in TCP mode port: $tcpPort")
 
                         activePort = tcpPort
+                        ConnectionLogManager.logStart(ConnectionLogManager.lastStartTrigger, "Connected port $port; switching ADB to tcpip:$activePort")
                         runCatching {
                             client.command("tcpip:$activePort")
                         }.onFailure { if (it !is EOFException && it !is SocketException) throw it } // Expected when ADB restarts in TCP mode
@@ -61,10 +70,18 @@ object AdbStarter {
 
                 AdbClient("127.0.0.1", activePort, key).use { client ->
                     connectWithRetry(client)
+                    ConnectionLogManager.logStart(ConnectionLogManager.lastStartTrigger, "Connected 127.0.0.1:$activePort; executing starter command")
                     log?.invoke("Successfully connected on port $activePort...\n")
                     client.runCommand("shell:${Starter.internalCommand}")
                 }
             }
+        } catch (e: Throwable) {
+            if (e is CancellationException) {
+                ConnectionLogManager.logError("ADB_CANCELLED", ConnectionLogManager.lastStartTrigger, "startAdb cancelled: ${e.message ?: "cancelled"}")
+            } else {
+                ConnectionLogManager.logError("ADB_CONNECT_FAIL", ConnectionLogManager.lastStartTrigger, "${e.javaClass.simpleName}: ${e.message ?: "no message"}")
+            }
+            throw e
         } finally {
             if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED)
                 Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 0)
@@ -72,6 +89,7 @@ object AdbStarter {
     }
 
     suspend fun stopTcp(context: Context, port: Int) {
+        ConnectionLogManager.recordStopTrigger("STOP_TCP", "Closing TCP port $port (switching to usb:)")
         runCatching {
             val cr = context.contentResolver
             if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
@@ -80,7 +98,10 @@ object AdbStarter {
             }
         
             val adbEnabled = Settings.Global.getInt(cr, Settings.Global.ADB_ENABLED, 0)
-            if (adbEnabled == 0) throw IllegalStateException("ADB is not enabled")
+            if (adbEnabled == 0) {
+                ConnectionLogManager.logError("STOP_TCP_FAIL", "STOP_TCP", "ADB_ENABLED is 0")
+                throw IllegalStateException("ADB is not enabled")
+            }
 
             ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPING)
             val key = AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
@@ -91,6 +112,7 @@ object AdbStarter {
                 }
             }
         }.onFailure {
+            ConnectionLogManager.logError("STOP_TCP_FAIL", "STOP_TCP", "${it.javaClass.simpleName}: ${it.message ?: "no message"}")
             if (EnvironmentUtils.getAdbTcpPort() > 0) {
                 ShizukuStateMachine.update()
                 withContext(Dispatchers.Main) {
@@ -114,6 +136,9 @@ object AdbStarter {
                 client.connect()
                 break
             } catch (e: Exception) {
+                if (e !is CancellationException) {
+                    ConnectionLogManager.logError("ADB_RETRY", ConnectionLogManager.lastStartTrigger, "Connect attempt $attempt/$maxAttempts failed: ${e.javaClass.simpleName}: ${e.message ?: "no message"}")
+                }
                 if (
                     attempt == maxAttempts ||
                     e is CancellationException ||

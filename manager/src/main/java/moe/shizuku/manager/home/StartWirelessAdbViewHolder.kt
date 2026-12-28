@@ -29,6 +29,7 @@ import moe.shizuku.manager.home.showAccessibilityDialog
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.NotifCancelReceiver
 import moe.shizuku.manager.starter.StarterActivity
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.CustomTabsHelper
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.ShizukuStateMachine
@@ -50,7 +51,9 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         }
 
         fun start (context: Context, scope: CoroutineScope) {
+            ConnectionLogManager.recordStartTrigger("HOME_UI_WADB", "Start via Wireless ADB / TCP requested from UI")
             if (ShizukuStateMachine.get() == ShizukuStateMachine.State.STARTING) {
+                ConnectionLogManager.logError("START_BLOCKED", "HOME_UI_WADB", "Already starting in background")
                 Toast.makeText(context, context.getString(R.string.toast_shizuku_already_starting), Toast.LENGTH_SHORT).show()
                 return
             }
@@ -65,6 +68,7 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         
             val adbEnabled = Settings.Global.getInt(cr, Settings.Global.ADB_ENABLED, 0)
             if (adbEnabled == 0) {
+                ConnectionLogManager.logError("START_BLOCKED", "HOME_UI_WADB", "USB debugging (ADB_ENABLED) is disabled")
                 WadbEnableUsbDebuggingDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
                 return
             }
@@ -74,18 +78,22 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
 
             // If ADB is NOT listening to a TCP port and the device doesn't support TLS, inform the user
             if (tcpPort <= 0 && !EnvironmentUtils.isTlsSupported()) {
+                ConnectionLogManager.logError("START_BLOCKED", "HOME_UI_WADB", "No TCP port open and TLS wireless ADB not supported")
                 WadbNotEnabledDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             // If ADB IS NOT listening to a TCP port but the device supports TLS, start mDns discovery
             } else if (tcpPort <= 0) {
+                ConnectionLogManager.logStart("HOME_UI_WADB", "No TCP port open; opening mDNS wireless ADB dialog")
                 AdbDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             // If ADB IS listening to a TCP port but the user wants to close it and use TLS instead, close the TCP port and start mDns discovery
             } else if (!tcpMode) {
+                ConnectionLogManager.logStart("HOME_UI_WADB", "TCP mode off; closing port $tcpPort and opening mDNS dialog")
                 scope.launch {
                     AdbStarter.stopTcp(context, tcpPort)
                 }
                 AdbDialogFragment().show(context.asActivity<FragmentActivity>().supportFragmentManager)
             // Otherwise ADB IS listening to a TCP port and the user wants to keep it open. Start Shizuku via TCP
             } else {
+                ConnectionLogManager.logStart("HOME_UI_WADB", "Launching StarterActivity via TCP port $tcpPort")
                 val intent = Intent(context, StarterActivity::class.java).apply {
                     putExtra(StarterActivity.EXTRA_PORT, tcpPort)
                 }

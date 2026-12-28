@@ -27,6 +27,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.adb.AdbKeyException
 import moe.shizuku.manager.adb.AdbStarter
 import moe.shizuku.manager.app.AppBarActivity
+import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.ShizukuStateMachine
 import moe.shizuku.manager.databinding.StarterActivityBinding
 import rikka.lifecycle.Resource
@@ -113,6 +114,11 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
     val output = _output as LiveData<Resource<StringBuilder>>
 
     private val handler = CoroutineExceptionHandler { _, throwable ->
+        ConnectionLogManager.logError(
+            "START_FAILED",
+            ConnectionLogManager.lastStartTrigger,
+            "${throwable.javaClass.simpleName}: ${throwable.message ?: "no message"}"
+        )
         ShizukuStateMachine.update()
         log(error = throwable)
     }
@@ -124,8 +130,13 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
         started = true
 
         viewModelScope.launch(handler) {
-            if (root) startRoot()
-            else AdbStarter.startAdb(appContext, port, { log(it) })
+            if (root) {
+                ConnectionLogManager.logStart("STARTER_UI", "Starting via root shell")
+                startRoot()
+            } else {
+                ConnectionLogManager.logStart("STARTER_UI", "Starting via ADB port=$port")
+                AdbStarter.startAdb(appContext, port, { log(it) })
+            }
             Starter.waitForBinder({ log(it) })
         }
     }
@@ -148,6 +159,7 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
 
                 if (!Shell.getShell().isRoot) {
                     Shell.getCachedShell()?.close()
+                    ConnectionLogManager.logError("START_BLOCKED", "ROOT", "Device not rooted or root permission denied")
                     throw NotRootedException()
                 }
             }
@@ -162,6 +174,7 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
                         if (it.isSuccess) {
                             cont.resume(Unit)
                         } else {
+                            ConnectionLogManager.logError("START_FAILED", "ROOT", "Root starter command failed (exit=${it.code})")
                             cont.resumeWithException(Exception("Failed to start with root"))
                         }
                     }
