@@ -246,6 +246,16 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".receiver.WatchdogControlReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="${applicationId}.WATCHDOG_PAUSE" />
+                <action android:name="${applicationId}.WATCHDOG_RESUME" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".receiver.NotifAttemptReceiver" />
         <receiver android:name=".receiver.NotifCancelReceiver" />
         <receiver android:name=".receiver.NotifRestoreReceiver" />

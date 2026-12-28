@@ -281,6 +281,13 @@
     <string name="watchdog_shizuku_crashed_text">Pengawas memulakan semula perkhidmatan. Ketik untuk
         mengetahui tentang kemungkinan pembetulan untuk mengelakkan ranap masa hadapan.</string>
     <string name="watchdog_shizuku_crashed_action_turn_off_alerts">Matikan Makluman</string>
+    <string name="watchdog_running_smart">Smart Watchdog sedang berjalan</string>
+    <string name="watchdog_running_smart_text">Auto-mula selamat bila ADB/TCP sedia; hormat mod jeda</string>
+    <string name="watchdog_paused_title">Smart Watchdog dijeda</string>
+    <string name="watchdog_paused_text">Dijeda oleh %1$s (baki %2$d min)</string>
+    <string name="watchdog_resume_action">Sambung</string>
+    <string name="watchdog_shizuku_restart_failed_text">Smart Watchdog gagal memulihkan Shizuku secara automatik. Ketik untuk buka Log sambungan.</string>
+    <string name="settings_watchdog_smart_summary">Auto-mula pintar jika Shizuku ranap (langkau jika ADB/Pilihan Pembangun tutup atau dijeda)</string>
     <!-- Misc -->
     <string name="dialog_cannot_open_browser_title">Tidak boleh memulakan penyemak imbas</string>
     <string name="toast_copied_to_clipboard">Disalin ke papan keratan</string>

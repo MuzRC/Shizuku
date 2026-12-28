@@ -66,7 +66,8 @@ object ConnectionLogManager {
                 event == "SETTING_CHANGED" ||
                 event == "PROCESS_EXIT" ||
                 event.startsWith("START_") ||
-                event.startsWith("STOP_")
+                event.startsWith("STOP_") ||
+                event.startsWith("WATCHDOG_")
         }
     }
 

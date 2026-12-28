@@ -14,6 +14,7 @@ class BootCompleteReceiver : BroadcastReceiver() {
 
         ConnectionLogManager.recordStartTrigger("BOOT", "ACTION_BOOT_COMPLETED received")
         ShizukuReceiverStarter.start(context)
+        ShizukuSettings.clearWatchdogPause()
         if(ShizukuSettings.getWatchdog()) WatchdogService.start(context)
     }
 }

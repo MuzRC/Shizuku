@@ -18,7 +18,7 @@
 
         <SwitchPreferenceCompat
             android:key="watchdog"
-            android:summary="@string/settings_watchdog_summary"
+            android:summary="@string/settings_watchdog_smart_summary"
             android:title="@string/settings_watchdog" />
 
         <SwitchPreferenceCompat

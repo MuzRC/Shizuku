@@ -292,6 +292,13 @@
     <string name="watchdog_shizuku_crashed_title">Shizuku crashed recently</string>
     <string name="watchdog_shizuku_crashed_text">Watchdog restarted the service. Tap to learn about potential fixes to prevent future crashes.</string>
     <string name="watchdog_shizuku_crashed_action_turn_off_alerts">Turn Off Alerts</string>
+    <string name="watchdog_running_smart">Smart Watchdog is running</string>
+    <string name="watchdog_running_smart_text">Auto-restarts safely when ADB/TCP is ready; respects pause</string>
+    <string name="watchdog_paused_title">Smart Watchdog paused</string>
+    <string name="watchdog_paused_text">Paused by %1$s (%2$d min left)</string>
+    <string name="watchdog_resume_action">Resume</string>
+    <string name="watchdog_shizuku_restart_failed_text">Smart Watchdog could not restore Shizuku automatically. Tap to open Connection log.</string>
+    <string name="settings_watchdog_smart_summary">Smart auto-restart if Shizuku crashes (skips when ADB/Dev Options are off or paused)</string>
 
     <!-- Misc -->
     <string name="success">Success</string>

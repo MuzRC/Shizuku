@@ -26,6 +26,8 @@ public class ShizukuSettings {
     public static class Keys {
         public static final String KEY_START_ON_BOOT = "start_on_boot";
         public static final String KEY_WATCHDOG = "watchdog";
+        public static final String KEY_WATCHDOG_PAUSED_UNTIL = "watchdog_paused_until";
+        public static final String KEY_WATCHDOG_PAUSE_SOURCE = "watchdog_pause_source";
         public static final String KEY_TCP_MODE = "tcp_mode";
         public static final String KEY_TCP_PORT = "tcp_port";
         public static final String KEY_AUTO_DISABLE_USB_DEBUGGING = "auto_disable_usb_debugging";
@@ -158,13 +160,50 @@ public class ShizukuSettings {
     }
 
     public static void setWatchdog(Context context, boolean enable) {
+        getPreferences().edit().putBoolean(Keys.KEY_WATCHDOG, enable).apply();
         if (enable) {
             WatchdogService.start(context);
         } else {
+            clearWatchdogPause();
             WatchdogService.stop(context);
         }
-        getPreferences().edit().putBoolean(Keys.KEY_WATCHDOG, enable).apply();
-        return;
+    }
+
+    public static long getWatchdogPausedUntil() {
+        return getPreferences().getLong(Keys.KEY_WATCHDOG_PAUSED_UNTIL, 0L);
+    }
+
+    public static String getWatchdogPauseSource() {
+        return getPreferences().getString(Keys.KEY_WATCHDOG_PAUSE_SOURCE, "EXTERNAL");
+    }
+
+    public static long getWatchdogPauseRemainingMs() {
+        long until = getWatchdogPausedUntil();
+        if (until <= 0L) return 0L;
+        long rem = until - System.currentTimeMillis();
+        if (rem <= 0L) {
+            clearWatchdogPause();
+            return 0L;
+        }
+        return rem;
+    }
+
+    public static boolean isWatchdogPaused() {
+        return getWatchdogPauseRemainingMs() > 0L;
+    }
+
+    public static void setWatchdogPausedUntil(long epochMs, @Nullable String source) {
+        getPreferences().edit()
+            .putLong(Keys.KEY_WATCHDOG_PAUSED_UNTIL, epochMs)
+            .putString(Keys.KEY_WATCHDOG_PAUSE_SOURCE, TextUtils.isEmpty(source) ? "EXTERNAL" : source)
+            .apply();
+    }
+
+    public static void clearWatchdogPause() {
+        getPreferences().edit()
+            .remove(Keys.KEY_WATCHDOG_PAUSED_UNTIL)
+            .remove(Keys.KEY_WATCHDOG_PAUSE_SOURCE)
+            .apply();
     }
 
     public static boolean getTcpMode() {
