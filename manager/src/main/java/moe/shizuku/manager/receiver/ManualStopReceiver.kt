@@ -19,7 +19,7 @@ class ManualStopReceiver : AuthenticatedReceiver() {
             return
         }
 
-        ConnectionLogManager.recordStopTrigger(caller, "Received ${intent.action}")
+        ConnectionLogManager.recordStopTrigger(caller, "Received ${intent.action} ; extras=${ConnectionLogManager.formatIntentExtras(intent)}")
         ShizukuStateMachine.set(ShizukuStateMachine.State.STOPPING)
         runCatching { Shizuku.exit() }
     }

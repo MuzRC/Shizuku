@@ -26,13 +26,13 @@ abstract class AuthenticatedReceiver : BroadcastReceiver() {
 
         val caller = intent.getStringExtra("source")?.takeIf { it.isNotBlank() } ?: "EXTERNAL_INTENT"
         if (authToken.isNullOrEmpty()) {
-            ConnectionLogManager.logError("AUTH_MISSING", caller, "Rejected ${intent.action}: missing 'auth' extra")
+            ConnectionLogManager.logError("AUTH_MISSING", caller, "Rejected ${intent.action}: missing 'auth' extra ; extras=${ConnectionLogManager.formatIntentExtras(intent)}")
             context.notify(
                 R.string.notification_auth_missing_title,
                 R.string.notification_auth_missing_message
             )
         } else if (authToken != expectedToken) {
-            ConnectionLogManager.logError("AUTH_INVALID", caller, "Rejected ${intent.action}: invalid 'auth' token")
+            ConnectionLogManager.logError("AUTH_INVALID", caller, "Rejected ${intent.action}: invalid 'auth' token ; extras=${ConnectionLogManager.formatIntentExtras(intent)}")
             context.notify(
                 R.string.notification_auth_invalid_title,
                 R.string.notification_auth_invalid_message

@@ -319,5 +319,6 @@
     <string name="connection_log_clear_confirm_title">Kosongkan log sambungan?</string>
     <string name="connection_log_clear_confirm_message">Semua sejarah sambungan yang disimpan akan dipadam.</string>
     <string name="connection_log_export_failed">Gagal mengeksport log: %1$s</string>
+    <string name="connection_log_live_state">Keadaan semasa: %1$s</string>
 
 </resources>

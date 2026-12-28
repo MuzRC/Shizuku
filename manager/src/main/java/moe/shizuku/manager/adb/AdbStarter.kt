@@ -25,7 +25,11 @@ import moe.shizuku.manager.utils.ShizukuStateMachine
 object AdbStarter {
     suspend fun startAdb(context: Context, port: Int, log: ((String) -> Unit)? = null) {
         suspend fun AdbClient.runCommand(cmd: String) {
-            command(cmd) { log?.invoke(String(it)) }
+            command(cmd) {
+                val out = String(it)
+                ConnectionLogManager.logStarterOutput(ConnectionLogManager.lastStartTrigger, out)
+                log?.invoke(out)
+            }
         }
 
         try {

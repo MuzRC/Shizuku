@@ -334,5 +334,6 @@
     <string name="connection_log_clear_confirm_title">Clear connection log?</string>
     <string name="connection_log_clear_confirm_message">All saved connection history will be deleted.</string>
     <string name="connection_log_export_failed">Failed to export log: %1$s</string>
+    <string name="connection_log_live_state">Current state: %1$s</string>
 
 </resources>

@@ -12,7 +12,7 @@ class ManualStartReceiver : AuthenticatedReceiver() {
         if (intent.action != "${applicationId}.START") return
 
         val caller = intent.getStringExtra("source")?.takeIf { it.isNotBlank() } ?: "EXTERNAL_INTENT"
-        ConnectionLogManager.recordStartTrigger(caller, "Received ${intent.action}")
+        ConnectionLogManager.recordStartTrigger(caller, "Received ${intent.action} ; extras=${ConnectionLogManager.formatIntentExtras(intent)}")
         ShizukuReceiverStarter.start(context)
     }
 }

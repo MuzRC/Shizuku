@@ -50,6 +50,8 @@ class ConnectionLogActivity : AppBarActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        ConnectionLogManager.ensureDiagnosticsInitialized()
+
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         title = getString(R.string.connection_log_title)
 
@@ -79,7 +81,8 @@ class ConnectionLogActivity : AppBarActivity() {
                 Toast.makeText(this, R.string.connection_log_empty_short, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val text = displayedEntries.joinToString("\n") { it.toReadableLine() }
+            val header = "# Current snapshot: ${ConnectionLogManager.buildSystemSnapshot()}\n"
+            val text = header + displayedEntries.joinToString("\n") { it.toReadableLine() }
             ClipboardUtils.put(this, text)
             Toast.makeText(this, R.string.toast_copied_to_clipboard, Toast.LENGTH_SHORT).show()
         }
@@ -144,6 +147,11 @@ class ConnectionLogActivity : AppBarActivity() {
     }
 
     private fun reloadLogs() {
+        binding.txtLiveState.text = getString(
+            R.string.connection_log_live_state,
+            ConnectionLogManager.buildSystemSnapshot()
+        )
+
         val all = ConnectionLogManager.getEntries()
         val filtered = when (currentFilter) {
             Filter.ALL -> all

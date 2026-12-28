@@ -60,6 +60,7 @@ abstract class HomeActivity : AppBarActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ConnectionLogManager.ensureDiagnosticsInitialized()
 
         val binding = HomeActivityBinding.inflate(layoutInflater, rootView, true)
 

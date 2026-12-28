@@ -168,7 +168,7 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
             suspendCancellableCoroutine { cont ->
                 Shell.cmd(Starter.internalCommand)
                     .to(object : CallbackList<String?>() {
-                        override fun onAddElement(s: String?) { s?.let { log(it) } }
+                        override fun onAddElement(s: String?) { s?.let { ConnectionLogManager.logStarterOutput("ROOT", it); log(it) } }
                     })
                     .submit {
                         if (it.isSuccess) {

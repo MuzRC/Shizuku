@@ -23,6 +23,7 @@ object ShizukuStateMachine {
     private val listeners = CopyOnWriteArrayList<(State) -> Unit>()
 
     init {
+        ConnectionLogManager.ensureDiagnosticsInitialized()
         Shizuku.addBinderReceivedListenerSticky(
             Shizuku.OnBinderReceivedListener { set(State.RUNNING) }
         )
@@ -37,13 +38,7 @@ object ShizukuStateMachine {
         val oldState = state.getAndUpdate(transform)
         val newState = transform(oldState)
         if(oldState != newState) {
-            when (newState) {
-                State.STARTING -> ConnectionLogManager.logStatus("STARTING", ConnectionLogManager.lastStartTrigger, "$oldState -> STARTING")
-                State.RUNNING -> ConnectionLogManager.logStatus("RUNNING", ConnectionLogManager.lastStartTrigger, "$oldState -> RUNNING")
-                State.STOPPING -> ConnectionLogManager.logStatus("STOPPING", ConnectionLogManager.lastStopTrigger, "$oldState -> STOPPING")
-                State.STOPPED -> ConnectionLogManager.logStatus("STOPPED", ConnectionLogManager.lastStopTrigger, "$oldState -> STOPPED")
-                State.CRASHED -> ConnectionLogManager.logError("STOP_CRASHED", "BINDER_DEAD", "$oldState -> CRASHED (Binder dead without stop trigger)")
-            }
+            ConnectionLogManager.logStateTransition(oldState.name, newState.name)
             listeners.forEach { it(newState) }
             Log.d("ShizukuStateMachine", newState.toString())
         }
