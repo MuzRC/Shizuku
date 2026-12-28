@@ -32,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.prerelease && 'beta' || github.ref_name }}
+          ref: ${{ github.ref_name }}
           submodules: 'recursive'
           fetch-depth: 0
 
