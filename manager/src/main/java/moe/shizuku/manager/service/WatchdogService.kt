@@ -33,6 +33,7 @@ import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.SettingsPage
 import moe.shizuku.manager.utils.ShizukuStateMachine
+import rikka.shizuku.Shizuku
 
 class WatchdogService : Service() {
 
@@ -46,6 +47,7 @@ class WatchdogService : Service() {
         mainHandler.post {
             when (state) {
                 ShizukuStateMachine.State.RUNNING -> {
+                    crashPendingRecovery = false
                     cancelPendingRecovery()
                     clearCrashNotification(applicationContext)
                     val prevAttempts = consecutiveAttempts
@@ -60,12 +62,19 @@ class WatchdogService : Service() {
                     }
                 }
 
-                ShizukuStateMachine.State.STOPPING,
-                ShizukuStateMachine.State.STOPPED -> {
+                ShizukuStateMachine.State.STOPPING -> {
+                    crashPendingRecovery = false
                     cancelPendingRecovery()
                 }
 
+                ShizukuStateMachine.State.STOPPED -> {
+                    if (!crashPendingRecovery) {
+                        cancelPendingRecovery()
+                    }
+                }
+
                 ShizukuStateMachine.State.CRASHED -> {
+                    crashPendingRecovery = true
                     emitWatchdogEvent(applicationContext, "CRASHED", "binder_dead")
                     scheduleCrashEvaluation("WATCHDOG", CRASH_CONFIRM_DELAY_MS)
                 }
@@ -79,8 +88,7 @@ class WatchdogService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != Intent.ACTION_USER_PRESENT) return
             mainHandler.post {
-                val current = ShizukuStateMachine.update()
-                if (current == ShizukuStateMachine.State.CRASHED) {
+                if (needsCrashRecovery()) {
                     scheduleCrashEvaluation("WATCHDOG_UNLOCK", 1_000L)
                 }
             }
@@ -133,7 +141,7 @@ class WatchdogService : Service() {
                 )
                 refreshForegroundNotification()
                 emitWatchdogEvent(applicationContext, "RESUMED", "notification_action")
-                if (ShizukuStateMachine.update() == ShizukuStateMachine.State.CRASHED) {
+                if (needsCrashRecovery()) {
                     scheduleCrashEvaluation("WATCHDOG_RESUME", 500L)
                 }
                 return START_STICKY
@@ -215,7 +223,7 @@ class WatchdogService : Service() {
                 )
                 refreshForegroundNotification()
                 emitWatchdogEvent(applicationContext, "RESUMED", "timer_expired")
-                if (ShizukuStateMachine.update() == ShizukuStateMachine.State.CRASHED) {
+                if (needsCrashRecovery()) {
                     scheduleCrashEvaluation("WATCHDOG_TIMER", 1_000L)
                 }
             } else {
@@ -250,7 +258,8 @@ class WatchdogService : Service() {
         pendingFailureNotice?.let { mainHandler.removeCallbacks(it) }
         val runnable = Runnable {
             pendingFailureNotice = null
-            if (!ShizukuStateMachine.isRunning() && !ShizukuSettings.isWatchdogPaused()) {
+            val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false) || ShizukuStateMachine.isRunning()
+            if (!alive && !ShizukuSettings.isWatchdogPaused()) {
                 showCrashNotification(applicationContext)
             }
         }
@@ -372,6 +381,9 @@ class WatchdogService : Service() {
         @Volatile
         private var lastAttemptElapsedMs: Long = 0L
 
+        @Volatile
+        private var crashPendingRecovery: Boolean = false
+
         @JvmStatic
         fun start(context: Context) {
             try {
@@ -399,19 +411,41 @@ class WatchdogService : Service() {
             }
         }
 
+        private fun needsCrashRecovery(): Boolean {
+            if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
+                crashPendingRecovery = false
+                if (ShizukuStateMachine.get() != ShizukuStateMachine.State.RUNNING) {
+                    ShizukuStateMachine.set(ShizukuStateMachine.State.RUNNING)
+                }
+                return false
+            }
+            val state = ShizukuStateMachine.get()
+            if (state == ShizukuStateMachine.State.STARTING || state == ShizukuStateMachine.State.STOPPING) {
+                return false
+            }
+            return crashPendingRecovery || state == ShizukuStateMachine.State.CRASHED
+        }
+
         fun evaluateAndTriggerSmartRestart(
             context: Context,
             triggerTag: String,
             fromResume: Boolean
         ): RestartOutcome {
-            val currentState = ShizukuStateMachine.update()
+            if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
+                crashPendingRecovery = false
+                if (ShizukuStateMachine.get() != ShizukuStateMachine.State.RUNNING) {
+                    ShizukuStateMachine.set(ShizukuStateMachine.State.RUNNING)
+                }
+                return RestartOutcome.SKIPPED
+            }
+            val currentState = ShizukuStateMachine.get()
             if (currentState == ShizukuStateMachine.State.RUNNING ||
                 currentState == ShizukuStateMachine.State.STARTING ||
                 currentState == ShizukuStateMachine.State.STOPPING
             ) {
                 return RestartOutcome.SKIPPED
             }
-            if (!fromResume && currentState != ShizukuStateMachine.State.CRASHED) {
+            if (!fromResume && currentState != ShizukuStateMachine.State.CRASHED && !crashPendingRecovery) {
                 return RestartOutcome.SKIPPED
             }
 
