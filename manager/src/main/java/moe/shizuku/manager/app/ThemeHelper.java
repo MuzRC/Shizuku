@@ -18,6 +18,12 @@ public class ThemeHelper {
     private static final String THEME_DEFAULT = "DEFAULT";
     private static final String THEME_BLACK = "BLACK";
 
+    public static final String UI_STYLE_DEFAULT = "DEFAULT";
+    public static final String UI_STYLE_TERMINAL = "TERMINAL";
+    public static final String UI_STYLE_NOTHING = "NOTHING";
+    public static final String UI_STYLE_BENTO = "BENTO";
+    public static final String UI_STYLE_GLASS = "GLASS";
+
     public static boolean isBlackNightTheme(Context context) {
         return ShizukuSettings.getPreferences().getBoolean(ShizukuSettings.Keys.KEY_BLACK_NIGHT_THEME, EnvironmentUtils.isWatch());
     }
@@ -41,6 +47,28 @@ public class ThemeHelper {
             case THEME_BLACK:
                 return R.style.ThemeOverlay_Black;
             case THEME_DEFAULT:
+            default:
+                return R.style.ThemeOverlay;
+        }
+    }
+
+    public static String getUiStyle() {
+        return ShizukuSettings.getPreferences()
+                .getString(ShizukuSettings.Keys.KEY_UI_STYLE, UI_STYLE_DEFAULT);
+    }
+
+    @StyleRes
+    public static int getUiStyleRes() {
+        switch (getUiStyle()) {
+            case UI_STYLE_TERMINAL:
+                return R.style.ThemeOverlay_Style_Terminal;
+            case UI_STYLE_NOTHING:
+                return R.style.ThemeOverlay_Style_Nothing;
+            case UI_STYLE_BENTO:
+                return R.style.ThemeOverlay_Style_Bento;
+            case UI_STYLE_GLASS:
+                return R.style.ThemeOverlay_Style_Glass;
+            case UI_STYLE_DEFAULT:
             default:
                 return R.style.ThemeOverlay;
         }

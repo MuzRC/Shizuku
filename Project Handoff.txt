@@ -1,0 +1,56 @@
+PANDUAN HANDOFF AI - PROJEK Shizuku
+====================================================================
+
+[ARAHAN TETAP - DILARANG DIPADAM ATAU DIUBAH OLEH AI]
+1. Jana kod penuh untuk fail yang perlu diperbaiki dan simpan ke dalam folder zip sekali dengan laluan fail.
+2. Hanya bagi link download zip dalam chat dan jangan tunjuk kod. Fail panduan AI teks juga perlu dikemaskini setiap kali fail zip dijana.
+3. Jangan jana kod tanpa arahan.
+4. Bagi arahan termux git pull, rebase dan git push supaya tiada error masa push fail melalui termux.
+5. Sentiasa semak fail yang diperlukan dan minta pengguna bagi fail jika tiada dengan memberikan arahan termux salin fail ke folder download telefon.
+6. Jika kerja jana fail terlalu panjang sentiasa guna cara jana berfasa dan maklumkan kepada pengguna, semasa kerja berfasa jangan jana fail dari fasa sebelumnya kecuali jika ada fail perlu diubah.
+7. Sentiasa rekod senarai kerja yang sudah dilaksanakan, yang sedang dilaksanakan dan yang dalam perancangan untuk dilaksanakan.
+
+*Arahan ini dilarang dipadam.*
+
+====================================================================
+
+# SHIZUKU UI CUSTOMIZATION (THEME SWITCHER) — HANDOFF
+Tarikh: 30 Disember 2026
+Lokasi Repositori: ~/Shizuku (Termux)
+Fokus Direktori: manager/src/main/
+
+## 1. Objektif
+Menambah ciri **Theme Switcher** (5 pilihan gaya UI) di dalam menu **Settings > User Interface** tanpa mengganggu fungsi teras Shizuku (Watchdog, TCP mode, Auto disable USB debugging, Connection Log, dll.).
+
+Pilihan Gaya UI:
+1. Default (Material 3 / Material You sedia ada)
+2. Terminal / Hacker (AMOLED #000000, aksen #00FF88, fon monospace, bucu 8dp, stroke 1dp)
+3. Nothing OS (Monokrom hitam/putih, aksen merah #D71921, bucu 20dp, stroke 1dp)
+4. Bento Grid (Bucu besar 32dp, elevation 2dp)
+5. Glassmorphism (Latar gelap kebiruan, kad lut sinar #1AFFFFFF, border halus #2EFFFFFF, bucu 24dp)
+
+## 2. Fail Yang Telah Dijana (Fasa 1 - Shizuku_UI_Fasa1.zip)
+1. manager/src/main/res/values/attrs.xml
+2. manager/src/main/res/values/themes.xml
+3. manager/src/main/res/values/themes_overlay.xml
+4. manager/src/main/res/layout/home_item_container.xml
+5. manager/src/main/res/values/arrays.xml
+6. manager/src/main/java/moe/shizuku/manager/ShizukuSettings.java
+7. manager/src/main/java/moe/shizuku/manager/app/ThemeHelper.java
+8. manager/src/main/java/moe/shizuku/manager/app/AppActivity.kt
+9. manager/src/main/res/xml/settings.xml
+10. manager/src/main/java/moe/shizuku/manager/settings/SettingsFragment.kt
+11. Project Handoff.txt (dikemaskini)
+
+## 3. Rekod Status Kerja
+### Sudah Dilaksanakan
+- Semakan struktur fail (file_tree.txt) dan 13 fail UI/tema/settings utama.
+- Penyediaan Project Handoff.txt beserta arahan tetap projek.
+- Penjanaan pakej ZIP Fasa 1 (Shizuku_UI_Fasa1.zip) mengandungi 10 fail penuh + Project Handoff.txt.
+
+### Sedang Dilaksanakan
+- Menunggu pemasangan fail ZIP Fasa 1 ke dalam repositori ~/Shizuku di Termux, semakan build, dan git push.
+
+### Dalam Perancangan
+- Semak keputusan kompilasi (./gradlew :manager:assembleDebug) dan baiki jika ada ralat.
+- (Fasa 2 - Pilihan) Tambah susunan Bento Grid sebenar pada skrin utama, latar gradient gelap untuk Glassmorphism, serta fon khas dot-matrix/monospace. Memerlukan semakan fail HomeActivity.kt, HomeAdapter.kt, dan home_activity.xml.

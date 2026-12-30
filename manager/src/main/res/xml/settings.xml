@@ -79,6 +79,14 @@
             android:key="use_system_color"
             android:title="@string/settings_use_system_color" />
 
+        <rikka.preference.SimpleMenuPreference
+            android:defaultValue="DEFAULT"
+            android:entries="@array/ui_style"
+            android:entryValues="@array/ui_style_value"
+            android:key="ui_style"
+            android:summary="%s"
+            android:title="UI Style" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

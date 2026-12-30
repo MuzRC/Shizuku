@@ -74,6 +74,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
     private lateinit var nightModePreference: IntegerSimpleMenuPreference
     private lateinit var blackNightThemePreference: TwoStatePreference
     private lateinit var useSystemColorPreference: TwoStatePreference
+    private lateinit var uiStylePreference: ListPreference
     private lateinit var updateModePreference: IntegerSimpleMenuPreference
     private lateinit var helpPreference: Preference
     private lateinit var reportBugPreference: Preference
@@ -108,6 +109,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         nightModePreference = findPreference(KEY_NIGHT_MODE)!!
         blackNightThemePreference = findPreference(KEY_BLACK_NIGHT_THEME)!!
         useSystemColorPreference = findPreference(KEY_USE_SYSTEM_COLOR)!!
+        uiStylePreference = findPreference(KEY_UI_STYLE)!!
         updateModePreference = findPreference(KEY_UPDATE_MODE)!!
         helpPreference = findPreference(KEY_HELP)!!
         reportBugPreference = findPreference(KEY_REPORT_BUG)!!
@@ -287,6 +289,15 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
                     true
                 }
             } else isVisible = false
+        }
+
+        uiStylePreference.apply {
+            setOnPreferenceChangeListener { _, value ->
+                if (value is String && ThemeHelper.getUiStyle() != value) {
+                    activity?.recreate()
+                }
+                true
+            }
         }
 
         translationPreference.apply {

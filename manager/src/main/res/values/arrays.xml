@@ -25,4 +25,20 @@
         <item>2</item>
     </integer-array>
 
+    <string-array name="ui_style">
+        <item>Default</item>
+        <item>Terminal / Hacker</item>
+        <item>Nothing OS</item>
+        <item>Bento Grid</item>
+        <item>Glassmorphism</item>
+    </string-array>
+
+    <string-array name="ui_style_value">
+        <item>DEFAULT</item>
+        <item>TERMINAL</item>
+        <item>NOTHING</item>
+        <item>BENTO</item>
+        <item>GLASS</item>
+    </string-array>
+
 </resources>

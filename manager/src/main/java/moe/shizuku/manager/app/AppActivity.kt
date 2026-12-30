@@ -13,7 +13,7 @@ import rikka.material.app.MaterialActivity
 abstract class AppActivity : MaterialActivity() {
 
     override fun computeUserThemeKey(): String {
-        return ThemeHelper.getTheme(this) + ThemeHelper.isUsingSystemColor()
+        return ThemeHelper.getTheme(this) + ThemeHelper.isUsingSystemColor() + ThemeHelper.getUiStyle()
     }
 
     override fun onApplyUserThemeResource(theme: Theme, isDecorView: Boolean) {
@@ -25,6 +25,11 @@ abstract class AppActivity : MaterialActivity() {
         }
 
         theme.applyStyle(ThemeHelper.getThemeStyleRes(this), true)
+
+        val uiStyleRes = ThemeHelper.getUiStyleRes()
+        if (uiStyleRes != R.style.ThemeOverlay) {
+            theme.applyStyle(uiStyleRes, true)
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -33,4 +38,4 @@ abstract class AppActivity : MaterialActivity() {
         }
         return true
     }
-} 
+}

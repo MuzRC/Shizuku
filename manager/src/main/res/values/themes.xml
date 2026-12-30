@@ -13,6 +13,11 @@
 
         <item name="appColorPrimary">@color/app_color_light</item>
 
+        <item name="shizukuCardCornerRadius">28dp</item>
+        <item name="shizukuCardStrokeWidth">0dp</item>
+        <item name="shizukuCardStrokeColor">@android:color/transparent</item>
+        <item name="shizukuCardElevation">0dp</item>
+
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
@@ -32,6 +37,11 @@
         <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay</item>
         
         <item name="appColorPrimary">@color/app_color_dark</item>
+
+        <item name="shizukuCardCornerRadius">28dp</item>
+        <item name="shizukuCardStrokeWidth">0dp</item>
+        <item name="shizukuCardStrokeColor">@android:color/transparent</item>
+        <item name="shizukuCardElevation">0dp</item>
 
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
