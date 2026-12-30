@@ -5,4 +5,15 @@
     <attr name="shizukuCardStrokeWidth" format="dimension" />
     <attr name="shizukuCardStrokeColor" format="color" />
     <attr name="shizukuCardElevation" format="dimension" />
+    <attr name="shizukuCardContentPadding" format="dimension" />
+    <attr name="shizukuIconBackground" format="reference" />
+    <attr name="shizukuIconTint" format="color" />
+    <attr name="shizukuButtonBgColor" format="color" />
+    <attr name="shizukuButtonTextColor" format="color" />
+    <attr name="shizukuButtonCornerRadius" format="dimension" />
+    <attr name="shizukuButtonStrokeWidth" format="dimension" />
+    <attr name="shizukuButtonStrokeColor" format="color" />
+    <attr name="shizukuCardTitleTextAppearance" format="reference" />
+    <attr name="shizukuCardSummaryTextAppearance" format="reference" />
+    <attr name="shizukuButtonTextAppearance" format="reference" />
 </resources>

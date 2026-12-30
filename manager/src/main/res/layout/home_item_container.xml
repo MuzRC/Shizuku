@@ -15,4 +15,4 @@
     app:strokeWidth="?attr/shizukuCardStrokeWidth"
     app:strokeColor="?attr/shizukuCardStrokeColor"
     app:cardElevation="?attr/shizukuCardElevation"
-    app:contentPadding="24dp" />
+    app:contentPadding="?attr/shizukuCardContentPadding" />

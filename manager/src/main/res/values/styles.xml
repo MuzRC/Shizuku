@@ -25,18 +25,21 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:backgroundTint">@color/button_background_color</item>
         <item name="android:textColor">@color/button_text_color</item>
+        <item name="android:textAppearance">?attr/shizukuButtonTextAppearance</item>
+        <item name="cornerRadius">?attr/shizukuButtonCornerRadius</item>
+        <item name="strokeWidth">?attr/shizukuButtonStrokeWidth</item>
+        <item name="strokeColor">?attr/shizukuButtonStrokeColor</item>
         <item name="iconTint">@color/button_text_color</item>
         <item name="iconPadding">12dp</item>
     </style>
 
     <style name="CardTitle">
-        <item name="android:textAppearance">?textAppearanceBodyLarge</item>
+        <item name="android:textAppearance">?attr/shizukuCardTitleTextAppearance</item>
         <item name="android:textColor">?android:textColorPrimary</item>
-        <item name="android:textSize">16sp</item>
     </style>
 
     <style name="CardSummary">
-        <item name="android:textAppearance">?textAppearanceBodyMedium</item>
+        <item name="android:textAppearance">?attr/shizukuCardSummaryTextAppearance</item>
         <item name="android:textColor">?android:textColorSecondary</item>
     </style>
 
@@ -47,11 +50,65 @@
     <style name="CardIcon">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/shape_circle_icon_background</item>
-        <item name="android:tint">?colorOnPrimaryContainer</item>
+        <item name="android:background">?attr/shizukuIconBackground</item>
+        <item name="android:tint">?attr/shizukuIconTint</item>
         <item name="android:tintMode">src_in</item>
-        <item name="android:backgroundTint">?colorPrimaryContainer</item>
-        <item name="android:backgroundTintMode">src_in</item>
+    </style>
+
+    <!-- Custom TextAppearances per UI Style -->
+    <style name="TextAppearance.Shizuku.Default.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Default.Summary" parent="TextAppearance.Material3.BodyMedium" />
+
+    <style name="TextAppearance.Shizuku.Default.Button" parent="TextAppearance.Material3.LabelLarge" />
+
+    <style name="TextAppearance.Shizuku.Terminal.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Terminal.Summary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Terminal.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.05</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Nothing.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Nothing.Summary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Nothing.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Bento.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.Shizuku.Bento.Summary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">13sp</item>
     </style>
 
     <style name="GrantPermissions" parent="@style/AppTheme">

@@ -17,6 +17,17 @@
         <item name="shizukuCardStrokeWidth">0dp</item>
         <item name="shizukuCardStrokeColor">@android:color/transparent</item>
         <item name="shizukuCardElevation">0dp</item>
+        <item name="shizukuCardContentPadding">24dp</item>
+        <item name="shizukuIconBackground">@drawable/shape_circle_icon_background</item>
+        <item name="shizukuIconTint">?colorOnPrimaryContainer</item>
+        <item name="shizukuButtonBgColor">?colorPrimary</item>
+        <item name="shizukuButtonTextColor">?colorOnPrimary</item>
+        <item name="shizukuButtonCornerRadius">20dp</item>
+        <item name="shizukuButtonStrokeWidth">0dp</item>
+        <item name="shizukuButtonStrokeColor">@android:color/transparent</item>
+        <item name="shizukuCardTitleTextAppearance">@style/TextAppearance.Shizuku.Default.Title</item>
+        <item name="shizukuCardSummaryTextAppearance">@style/TextAppearance.Shizuku.Default.Summary</item>
+        <item name="shizukuButtonTextAppearance">@style/TextAppearance.Shizuku.Default.Button</item>
 
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
@@ -35,13 +46,24 @@
         <item name="android:forceDarkAllowed">false</item>
 
         <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay</item>
-        
+
         <item name="appColorPrimary">@color/app_color_dark</item>
 
         <item name="shizukuCardCornerRadius">28dp</item>
         <item name="shizukuCardStrokeWidth">0dp</item>
         <item name="shizukuCardStrokeColor">@android:color/transparent</item>
         <item name="shizukuCardElevation">0dp</item>
+        <item name="shizukuCardContentPadding">24dp</item>
+        <item name="shizukuIconBackground">@drawable/shape_circle_icon_background</item>
+        <item name="shizukuIconTint">?colorOnPrimaryContainer</item>
+        <item name="shizukuButtonBgColor">?colorPrimary</item>
+        <item name="shizukuButtonTextColor">?colorOnPrimary</item>
+        <item name="shizukuButtonCornerRadius">20dp</item>
+        <item name="shizukuButtonStrokeWidth">0dp</item>
+        <item name="shizukuButtonStrokeColor">@android:color/transparent</item>
+        <item name="shizukuCardTitleTextAppearance">@style/TextAppearance.Shizuku.Default.Title</item>
+        <item name="shizukuCardSummaryTextAppearance">@style/TextAppearance.Shizuku.Default.Summary</item>
+        <item name="shizukuButtonTextAppearance">@style/TextAppearance.Shizuku.Default.Button</item>
 
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
