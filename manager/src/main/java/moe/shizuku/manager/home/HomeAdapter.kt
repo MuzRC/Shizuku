@@ -20,21 +20,40 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
 
     companion object {
 
-        private const val ID_STATUS = 0L
-        private const val ID_APPS = 1L
-        private const val ID_TERMINAL = 2L
-        private const val ID_START_ROOT = 3L
-        private const val ID_START_WADB = 4L
-        private const val ID_START_ADB = 5L
-        private const val ID_LEARN_MORE = 6L
-        private const val ID_ADB_PERMISSION_LIMITED = 7L
-        private const val ID_AUTOMATION = 8L
-        private const val ID_STEALTH = 9L
-        private const val ID_CONNECTION_LOG = 10L
+        const val ID_STATUS = 0L
+        const val ID_APPS = 1L
+        const val ID_TERMINAL = 2L
+        const val ID_START_ROOT = 3L
+        const val ID_START_WADB = 4L
+        const val ID_START_ADB = 5L
+        const val ID_LEARN_MORE = 6L
+        const val ID_ADB_PERMISSION_LIMITED = 7L
+        const val ID_AUTOMATION = 8L
+        const val ID_STEALTH = 9L
+        const val ID_CONNECTION_LOG = 10L
     }
 
     override fun onCreateCreatorPool(): IndexCreatorPool {
         return IndexCreatorPool()
+    }
+
+    /**
+     * Used by Bento Grid layout mode to determine whether an item spans
+     * half width (1 column) or full width (spanCount columns).
+     */
+    fun getSpanSize(position: Int, spanCount: Int): Int {
+        if (spanCount <= 1 || position < 0 || position >= itemCount) {
+            return 1
+        }
+        return when (getItemId(position)) {
+            ID_APPS,
+            ID_TERMINAL,
+            ID_START_WADB,
+            ID_START_ADB,
+            ID_CONNECTION_LOG,
+            ID_AUTOMATION -> 1
+            else -> spanCount
+        }
     }
 
     fun updateData() {

@@ -7,13 +7,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Process
 import android.text.method.LinkMovementMethod
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.viewModels
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -22,20 +21,18 @@ import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbPairingService
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.app.SnackbarHelper
+import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.databinding.AboutDialogBinding
 import moe.shizuku.manager.databinding.HomeActivityBinding
-import moe.shizuku.manager.home.showAccessibilityDialog
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.settings.SettingsActivity
 import moe.shizuku.manager.utils.AppIconCache
 import moe.shizuku.manager.utils.ConnectionLogManager
 import moe.shizuku.manager.utils.CustomTabsHelper
-import moe.shizuku.manager.utils.EnvironmentUtils
 import moe.shizuku.manager.utils.SettingsHelper
 import moe.shizuku.manager.utils.ShizukuStateMachine
 import moe.shizuku.manager.utils.UpdateHelper
-import rikka.core.content.asActivity
 import rikka.core.ktx.unsafeLazy
 import rikka.lifecycle.Status
 import rikka.recyclerview.addEdgeSpacing
@@ -61,6 +58,11 @@ abstract class HomeActivity : AppBarActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ConnectionLogManager.ensureDiagnosticsInitialized()
+
+        val uiStyle = ThemeHelper.getUiStyle()
+        if (uiStyle == ThemeHelper.UI_STYLE_GLASS) {
+            window.setBackgroundDrawableResource(R.drawable.bg_glass_gradient)
+        }
 
         val binding = HomeActivityBinding.inflate(layoutInflater, rootView, true)
 
@@ -123,6 +125,18 @@ abstract class HomeActivity : AppBarActivity() {
         }
 
         val recyclerView = binding.list
+        val isBento = uiStyle == ThemeHelper.UI_STYLE_BENTO
+        if (isBento) {
+            val spanCount = 2
+            val gridLayoutManager = GridLayoutManager(this, spanCount)
+            gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int {
+                    return adapter.getSpanSize(position, spanCount)
+                }
+            }
+            recyclerView.layoutManager = gridLayoutManager
+        }
+
         recyclerView.adapter = adapter
         recyclerView.fixEdgeEffect()
 
@@ -131,10 +145,14 @@ abstract class HomeActivity : AppBarActivity() {
         val marginVertical = resources.getDimension(R.dimen.margin_vertical)
 
         val itemSpacing = cardSpacing / 2f
-        val edgeSpacingH = marginHorizontal
+        val edgeSpacingH = if (isBento) (marginHorizontal - itemSpacing).coerceAtLeast(0f) else marginHorizontal
         val edgeSpacingV = marginVertical - itemSpacing
 
-        recyclerView.addItemSpacing(top = itemSpacing, bottom = itemSpacing)
+        if (isBento) {
+            recyclerView.addItemSpacing(top = itemSpacing, bottom = itemSpacing, left = itemSpacing, right = itemSpacing)
+        } else {
+            recyclerView.addItemSpacing(top = itemSpacing, bottom = itemSpacing)
+        }
         recyclerView.addEdgeSpacing(top = edgeSpacingV, bottom = edgeSpacingV, left = edgeSpacingH, right = edgeSpacingH)
 
         ShizukuStateMachine.addListener(stateListener)

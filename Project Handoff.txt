@@ -26,10 +26,11 @@ Pilihan Gaya UI:
 1. Default (Material 3 / Material You sedia ada)
 2. Terminal / Hacker (AMOLED #000000, aksen #00FF88, fon monospace, bucu 8dp, stroke 1dp)
 3. Nothing OS (Monokrom hitam/putih, aksen merah #D71921, bucu 20dp, stroke 1dp)
-4. Bento Grid (Bucu besar 32dp, elevation 2dp)
-5. Glassmorphism (Latar gelap kebiruan, kad lut sinar #1AFFFFFF, border halus #2EFFFFFF, bucu 24dp)
+4. Bento Grid (Susunan Grid 2 lajur dengan Hero Card penuh di atas, bucu besar 32dp, elevation 2dp)
+5. Glassmorphism (Latar gradient gelap kebiruan/ungu, kad lut sinar #1AFFFFFF, border halus #2EFFFFFF, bucu 24dp)
 
-## 2. Fail Yang Telah Dijana (Fasa 1 - Shizuku_UI_Fasa1.zip)
+## 2. Fail Yang Telah Dijana
+### Fasa 1 (Shizuku_UI_Fasa1.zip) — Tiada perubahan dalam Fasa 2
 1. manager/src/main/res/values/attrs.xml
 2. manager/src/main/res/values/themes.xml
 3. manager/src/main/res/values/themes_overlay.xml
@@ -40,17 +41,21 @@ Pilihan Gaya UI:
 8. manager/src/main/java/moe/shizuku/manager/app/AppActivity.kt
 9. manager/src/main/res/xml/settings.xml
 10. manager/src/main/java/moe/shizuku/manager/settings/SettingsFragment.kt
-11. Project Handoff.txt (dikemaskini)
+
+### Fasa 2 (Shizuku_UI_Fasa2.zip)
+1. manager/src/main/res/drawable/bg_glass_gradient.xml (baru)
+2. manager/src/main/java/moe/shizuku/manager/home/HomeAdapter.kt
+3. manager/src/main/java/moe/shizuku/manager/home/HomeActivity.kt
+4. Project Handoff.txt (dikemaskini)
 
 ## 3. Rekod Status Kerja
 ### Sudah Dilaksanakan
-- Semakan struktur fail (file_tree.txt) dan 13 fail UI/tema/settings utama.
-- Penyediaan Project Handoff.txt beserta arahan tetap projek.
-- Penjanaan pakej ZIP Fasa 1 (Shizuku_UI_Fasa1.zip) mengandungi 10 fail penuh + Project Handoff.txt.
+- Semakan struktur fail (file_tree.txt), 13 fail UI/tema/settings utama, dan 4 fail skrin utama (home_activity.xml, HomeActivity.kt, HomeAdapter.kt, spacing_card_vertical.xml).
+- Penjanaan pakej ZIP Fasa 1 (Shizuku_UI_Fasa1.zip).
+- Penjanaan pakej ZIP Fasa 2 (Shizuku_UI_Fasa2.zip) — Bento Grid 2-lajur, latar gradient Glassmorphism, serta kemas kini Project Handoff.txt.
 
 ### Sedang Dilaksanakan
-- Menunggu pemasangan fail ZIP Fasa 1 ke dalam repositori ~/Shizuku di Termux, semakan build, dan git push.
+- Menunggu pemasangan fail ZIP Fasa 2 ke dalam repositori ~/Shizuku di Termux, semakan kompilasi APK, dan git push.
 
 ### Dalam Perancangan
-- Semak keputusan kompilasi (./gradlew :manager:assembleDebug) dan baiki jika ada ralat.
-- (Fasa 2 - Pilihan) Tambah susunan Bento Grid sebenar pada skrin utama, latar gradient gelap untuk Glassmorphism, serta fon khas dot-matrix/monospace. Memerlukan semakan fail HomeActivity.kt, HomeAdapter.kt, dan home_activity.xml.
+- Jalankan ./gradlew :manager:assembleDebug dan baiki jika ada sebarang ralat kompilasi atau UI pada skrin peranti.
