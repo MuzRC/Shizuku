@@ -4,15 +4,25 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Process
+import android.text.TextUtils
 import android.text.method.LinkMovementMethod
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
@@ -60,10 +70,6 @@ abstract class HomeActivity : AppBarActivity() {
         ConnectionLogManager.ensureDiagnosticsInitialized()
 
         val uiStyle = ThemeHelper.getUiStyle()
-        if (uiStyle == ThemeHelper.UI_STYLE_GLASS) {
-            window.setBackgroundDrawableResource(R.drawable.bg_glass_gradient)
-        }
-
         val binding = HomeActivityBinding.inflate(layoutInflater, rootView, true)
 
         homeModel.serviceStatus.observe(this) {
@@ -137,6 +143,20 @@ abstract class HomeActivity : AppBarActivity() {
             recyclerView.layoutManager = gridLayoutManager
         }
 
+        if (isBento || uiStyle == ThemeHelper.UI_STYLE_NOTHING) {
+            recyclerView.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(view: View) {
+                    val holder = recyclerView.getChildViewHolder(view) ?: return
+                    when (uiStyle) {
+                        ThemeHelper.UI_STYLE_BENTO -> applyBentoTileLayout(view, holder.itemId)
+                        ThemeHelper.UI_STYLE_NOTHING -> applyNothingAccentButton(view, holder.itemId)
+                    }
+                }
+
+                override fun onChildViewDetachedFromWindow(view: View) = Unit
+            })
+        }
+
         recyclerView.adapter = adapter
         recyclerView.fixEdgeEffect()
 
@@ -156,6 +176,101 @@ abstract class HomeActivity : AppBarActivity() {
         recyclerView.addEdgeSpacing(top = edgeSpacingV, bottom = edgeSpacingV, left = edgeSpacingH, right = edgeSpacingH)
 
         ShizukuStateMachine.addListener(stateListener)
+    }
+
+    /**
+     * Converts half-width Bento tiles to a clean vertical layout (icon on top, full-width title & text below)
+     * so words never wrap awkwardly inside 2-column cards.
+     */
+    private fun applyBentoTileLayout(cardView: View, itemId: Long) {
+        val inner = (cardView as? ViewGroup)?.getChildAt(0) as? LinearLayout ?: return
+        when (itemId) {
+            HomeAdapter.ID_APPS, HomeAdapter.ID_TERMINAL -> {
+                inner.orientation = LinearLayout.VERTICAL
+                inner.gravity = Gravity.START
+                val textContainer = inner.getChildAt(1) as? LinearLayout
+                if (textContainer != null) {
+                    val lp = textContainer.layoutParams as? LinearLayout.LayoutParams
+                    if (lp != null) {
+                        lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                        lp.marginStart = 0
+                        lp.topMargin = dp(12)
+                        textContainer.layoutParams = lp
+                    }
+                }
+                inner.findViewById<TextView>(android.R.id.text1)?.apply {
+                    textSize = 14f
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }
+                inner.findViewById<TextView>(android.R.id.text2)?.apply {
+                    textSize = 12f
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }
+            }
+            HomeAdapter.ID_CONNECTION_LOG, HomeAdapter.ID_AUTOMATION -> {
+                val header = inner.getChildAt(0) as? LinearLayout
+                if (header != null) {
+                    header.orientation = LinearLayout.VERTICAL
+                    header.gravity = Gravity.START
+                    val titleView = header.getChildAt(1) as? TextView
+                    if (titleView != null) {
+                        val lp = titleView.layoutParams as? LinearLayout.LayoutParams
+                        if (lp != null) {
+                            lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                            lp.weight = 0f
+                            lp.marginStart = 0
+                            lp.topMargin = dp(10)
+                            titleView.layoutParams = lp
+                        }
+                        titleView.textSize = 14f
+                        titleView.maxLines = 2
+                        titleView.ellipsize = TextUtils.TruncateAt.END
+                    }
+                }
+                for (i in 1 until inner.childCount) {
+                    val child = inner.getChildAt(i)
+                    when (child) {
+                        is MaterialButton -> {
+                            val lp = child.layoutParams
+                            if (lp != null) {
+                                lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                                child.layoutParams = lp
+                            }
+                            child.textSize = 12f
+                            child.maxLines = 1
+                            child.ellipsize = TextUtils.TruncateAt.END
+                            child.iconPadding = dp(6)
+                            child.setPadding(dp(10), child.paddingTop, dp(10), child.paddingBottom)
+                        }
+                        is TextView -> {
+                            child.textSize = 12f
+                            child.maxLines = 3
+                            child.ellipsize = TextUtils.TruncateAt.END
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Highlights primary Start action button in signature Nothing red (#D71921).
+     */
+    private fun applyNothingAccentButton(cardView: View, itemId: Long) {
+        if (itemId == HomeAdapter.ID_START_WADB || itemId == HomeAdapter.ID_START_ROOT) {
+            val startBtn = cardView.findViewById<MaterialButton>(android.R.id.button1) ?: return
+            startBtn.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D71921"))
+            startBtn.setTextColor(Color.WHITE)
+            startBtn.iconTint = ColorStateList.valueOf(Color.WHITE)
+            startBtn.strokeWidth = 0
+        }
+    }
+
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -250,7 +365,7 @@ abstract class HomeActivity : AppBarActivity() {
                 binding.btnClose.setOnClickListener {
                     dialog.dismiss()
                 }
-                
+
                 dialog.show()
                 true
             }

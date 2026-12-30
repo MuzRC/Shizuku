@@ -20,27 +20,27 @@ Lokasi Repositori: ~/Shizuku (Termux)
 Fokus Direktori: manager/src/main/
 
 ## 1. Objektif
-Menambah ciri **Theme Switcher** (5 pilihan gaya UI dengan identiti visual, bentuk ikon, butang, tipografi, dan susun atur tersendiri) di dalam menu **Settings > User Interface** tanpa mengganggu fungsi teras Shizuku.
+Menambah ciri **Theme Switcher** (5 pilihan gaya UI dengan identiti visual, bentuk ikon, butang, AppBar, kad status, tipografi, dan susun atur tersendiri) di dalam menu **Settings > User Interface** tanpa mengganggu fungsi teras Shizuku.
 
 Pilihan Gaya UI:
 1. Default (Material 3 / Material You sedia ada)
-2. Terminal / Hacker (AMOLED #000000, aksen #00FF88, ikon petak tajam berbingkai neon, butang petak bergaris neon, fon monospace menyeluruh)
-3. Nothing OS (Monokrom hitam/putih, aksen merah #D71921, ikon bulatan outline minimalis, butang monokrom bergaris, tajuk huruf besar berjarak)
-4. Bento Grid (Susunan Grid 2 lajur tersusun menegak untuk kad ringkas, padding 16dp, bucu 28dp, butang squircle 16dp)
-5. Glassmorphism (Latar gradient gelap penuh, AppBar lut sinar, ikon petak bucu bulat kaca lut sinar, butang kaca frosted berbingkai putih)
+2. Terminal / Hacker (AMOLED #000000, aksen #00FF88, AppBar & tajuk monospace neon, kad status bar terminal [ ONLINE ] SHIZUKU_DAEMON, ikon petak tajam berbingkai neon, butang petak bergaris neon)
+3. Nothing OS (Monokrom hitam/putih, aksen merah #D71921 pada status aktif & butang Start utama, AppBar hitam huruf besar berjarak, ikon bulatan outline minimalis, butang monokrom bergaris)
+4. Bento Grid (Hero Status Card penuh berwarna aksen di atas, pasangan kad 2-lajur tersusun menegak dengan ikon di atas & tajuk penuh di bawah tanpa teks patah, kad panjang kekal lebar penuh)
+5. Glassmorphism (Latar gradient gelap penuh merentas AppBar lut sinar pada semua skrin AppBarActivity, kad status kaca berkilau, ikon squircle kaca lut sinar, butang kaca frosted berbingkai putih)
 
 ## 2. Fail Yang Telah Dijana
 ### Fasa 1 (Shizuku_UI_Fasa1.zip) & Pembaikan (Shizuku_UI_Fix_ThemesOverlay.zip)
 - Asas Theme Switcher dalam Settings, ThemeHelper, AppActivity, ShizukuSettings, arrays.xml, settings.xml, SettingsFragment.kt.
 
 ### Fasa 2 (Shizuku_UI_Fasa2.zip)
-- bg_glass_gradient.xml, HomeAdapter.kt, HomeActivity.kt.
+- bg_glass_gradient.xml, HomeAdapter.kt (dikemaskini dalam Fasa 3B), HomeActivity.kt (dikemaskini dalam Fasa 3B).
 
 ### Fasa 3A (Shizuku_UI_Fasa3A.zip) — Aset Bentuk, Butang, Ikon & Tipografi
 1. manager/src/main/res/drawable/shape_circle_icon_background.xml
-2. manager/src/main/res/drawable/shape_terminal_icon_background.xml (baru)
-3. manager/src/main/res/drawable/shape_nothing_icon_background.xml (baru)
-4. manager/src/main/res/drawable/shape_glass_icon_background.xml (baru)
+2. manager/src/main/res/drawable/shape_terminal_icon_background.xml
+3. manager/src/main/res/drawable/shape_nothing_icon_background.xml
+4. manager/src/main/res/drawable/shape_glass_icon_background.xml
 5. manager/src/main/res/values/attrs.xml
 6. manager/src/main/res/values/themes.xml
 7. manager/src/main/res/values/themes_overlay.xml
@@ -48,17 +48,24 @@ Pilihan Gaya UI:
 9. manager/src/main/res/color/button_background_color.xml
 10. manager/src/main/res/color/button_text_color.xml
 11. manager/src/main/res/layout/home_item_container.xml
-12. Project Handoff.txt (dikemaskini)
+
+### Fasa 3B (Shizuku_UI_Fasa3B.zip) — Struktur Skrin, AppBar, Kad Status & Bento Grid
+1. manager/src/main/java/moe/shizuku/manager/app/AppBarActivity.kt
+2. manager/src/main/java/moe/shizuku/manager/home/ServerStatusViewHolder.kt
+3. manager/src/main/java/moe/shizuku/manager/home/HomeAdapter.kt
+4. manager/src/main/java/moe/shizuku/manager/home/HomeActivity.kt
+5. Project Handoff.txt (dikemaskini)
 
 ## 3. Rekod Status Kerja
 ### Sudah Dilaksanakan
 - Fasa 1, Fasa 2, dan pembaikan ThemeOverlay.Style telah dibina dan diuji pada peranti.
-- Audit penuh tangkapan skrin serta semua fail XML/Kotlin berkaitan (AppBar, ServerStatusViewHolder, butang, ikon, dan layout kad Home).
-- Penjanaan pakej ZIP Fasa 3A (Shizuku_UI_Fasa3A.zip) mengandungi 11 fail XML/aset penuh + Project Handoff.txt yang dikemaskini.
+- Audit penuh tangkapan skrin serta semua fail XML/Kotlin berkaitan.
+- Penjanaan pakej ZIP Fasa 3A (Shizuku_UI_Fasa3A.zip — 11 fail XML/aset + Project Handoff.txt).
+- Penjanaan pakej ZIP Fasa 3B (Shizuku_UI_Fasa3B.zip — 4 fail Kotlin penuh + Project Handoff.txt dikemaskini).
 
 ### Sedang Dilaksanakan
-- Menunggu arahan untuk menjana Fasa 3B (4 fail Kotlin: AppBarActivity.kt, ServerStatusViewHolder.kt, HomeAdapter.kt, HomeActivity.kt) atau pemasangan Fasa 3A dahulu.
+- Menunggu pemasangan pakej ZIP Fasa 3A & Fasa 3B ke dalam ~/Shizuku di Termux, git push, dan binaan semula APK di GitHub Actions.
 
 ### Dalam Perancangan
-- Fasa 3B: Kemas kini AppBarActivity.kt (AppBar lut sinar Glassmorphism & gaya bar atas Terminal/Nothing), ServerStatusViewHolder.kt (format kad status khas mengikut tema), serta HomeAdapter.kt & HomeActivity.kt (susunan menegak kad 2-lajur Bento Grid supaya tiada teks terpotong).
-- Uji build akhir di GitHub Actions dan sahkan semua 5 tema pada peranti.
+- Sahkan build Release berjaya di GitHub Actions.
+- Uji kelima-lima gaya UI pada peranti (Default, Terminal, Nothing OS, Bento Grid, Glassmorphism) dan lakukan pelarasan halus jika diperlukan.

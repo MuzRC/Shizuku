@@ -38,8 +38,9 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
     }
 
     /**
-     * Used by Bento Grid layout mode to determine whether an item spans
-     * half width (1 column) or full width (spanCount columns).
+     * Used by Bento Grid layout mode:
+     * Only clean paired cards (Apps + Terminal, Connection Log + Automation) use half-width (span 1).
+     * Hero status card and multi-button/long cards span full width (spanCount).
      */
     fun getSpanSize(position: Int, spanCount: Int): Int {
         if (spanCount <= 1 || position < 0 || position >= itemCount) {
@@ -48,8 +49,6 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
         return when (getItemId(position)) {
             ID_APPS,
             ID_TERMINAL,
-            ID_START_WADB,
-            ID_START_ADB,
             ID_CONNECTION_LOG,
             ID_AUTOMATION -> 1
             else -> spanCount
