@@ -17,10 +17,10 @@ PANDUAN HANDOFF AI - PROJEK Shizuku
 # SHIZUKU UI CUSTOMIZATION (THEME SWITCHER) — HANDOFF
 Tarikh: 30 Disember 2026
 Lokasi Repositori: ~/Shizuku (Termux)
-Fokus Direktori: manager/src/main/
+Fokus Direktori: manager/src/main/ & .github/workflows/
 
 ## 1. Objektif
-Menambah ciri **Theme Switcher** (5 pilihan gaya UI dengan identiti visual, bentuk ikon, butang, AppBar, kad status, tipografi, dan susun atur tersendiri) di dalam menu **Settings > User Interface** tanpa mengganggu fungsi teras Shizuku.
+Menambah ciri **Theme Switcher** (5 pilihan gaya UI dengan identiti visual, bentuk ikon, butang, AppBar, kad status, tipografi, dan susun atur tersendiri) di dalam menu **Settings > User Interface** tanpa mengganggu fungsi teras Shizuku, serta menambah binaan automatik GitHub Actions setiap kali `git push`.
 
 Pilihan Gaya UI:
 1. Default (Material 3 / Material You sedia ada)
@@ -57,17 +57,20 @@ Pilihan Gaya UI:
 
 ### Pembaikan Crash Launch (Shizuku_UI_Fix_AppBarCrash.zip)
 1. manager/src/main/java/moe/shizuku/manager/app/AppBarActivity.kt (tambah kawalan isToolbarReady supaya onTitleChanged tidak akses toolbar sebelum setContentView)
+
+### Kemas Kini Workflow Auto-Trigger (Shizuku_Workflow_AutoTrigger.zip)
+1. .github/workflows/app.yml (auto-trigger pada push ke main/master dengan paths-ignore, concurrency cancel-in-progress, single job build-release, release_notes.md automatik, pembersihan fail keystore, artifact 14 hari, dan terbit GitHub Release automatik sambil kekalkan workflow_dispatch debug/prerelease/draft)
 2. Project Handoff.txt (dikemaskini)
 
 ## 3. Rekod Status Kerja
 ### Sudah Dilaksanakan
-- Fasa 1, Fasa 2, pembaikan ThemeOverlay.Style, Fasa 3A, dan Fasa 3B telah dijana dan dibina.
-- Analisis log crash (shizuku_crash.txt): punca NullPointerException pada AppBarActivity.onTitleChanged semasa super.onCreate sebelum setContentView dilaksanakan.
-- Penjanaan pakej pembaikan Shizuku_UI_Fix_AppBarCrash.zip (AppBarActivity.kt + Project Handoff.txt dikemaskini).
+- Fasa 1, Fasa 2, pembaikan ThemeOverlay.Style, Fasa 3A, Fasa 3B, dan pembaikan crash AppBarActivity.kt (Shizuku_UI_Fix_AppBarCrash.zip).
+- Semakan .github/workflows/app.yml dan perbandingan dengan rujukan build-apk.yml.txt.
+- Penjanaan pakej Shizuku_Workflow_AutoTrigger.zip (.github/workflows/app.yml + Project Handoff.txt dikemaskini).
 
 ### Sedang Dilaksanakan
-- Menunggu pemasangan pakej pembaikan Shizuku_UI_Fix_AppBarCrash.zip ke dalam ~/Shizuku, git push, dan binaan semula APK di GitHub Actions.
+- Menunggu pemasangan Shizuku_Workflow_AutoTrigger.zip ke dalam ~/Shizuku di Termux, git push (memerlukan skop workflow pada PAT jika push dari terminal), dan pengesahan binaan automatik GitHub Actions.
 
 ### Dalam Perancangan
-- Sahkan aplikasi Shizuku berjaya dibuka tanpa crash selepas build semula.
-- Uji kesemua 5 gaya UI pada peranti (Default, Terminal, Nothing OS, Bento Grid, Glassmorphism) dan lakukan pelarasan halus jika diperlukan.
+- Sahkan workflow auto-trigger berjaya membina dan menerbitkan APK Release secara automatik.
+- Sahkan aplikasi Shizuku berjaya dibuka tanpa crash dan uji kesemua 5 gaya UI pada peranti (Default, Terminal, Nothing OS, Bento Grid, Glassmorphism).
