@@ -30,10 +30,10 @@ Pilihan Gaya UI:
 5. Glassmorphism (Latar gradient gelap kebiruan/ungu, kad lut sinar #1AFFFFFF, border halus #2EFFFFFF, bucu 24dp)
 
 ## 2. Fail Yang Telah Dijana
-### Fasa 1 (Shizuku_UI_Fasa1.zip) — Tiada perubahan dalam Fasa 2
+### Fasa 1 (Shizuku_UI_Fasa1.zip)
 1. manager/src/main/res/values/attrs.xml
 2. manager/src/main/res/values/themes.xml
-3. manager/src/main/res/values/themes_overlay.xml
+3. manager/src/main/res/values/themes_overlay.xml (dibaiki dalam Shizuku_UI_Fix_ThemesOverlay.zip)
 4. manager/src/main/res/layout/home_item_container.xml
 5. manager/src/main/res/values/arrays.xml
 6. manager/src/main/java/moe/shizuku/manager/ShizukuSettings.java
@@ -46,16 +46,20 @@ Pilihan Gaya UI:
 1. manager/src/main/res/drawable/bg_glass_gradient.xml (baru)
 2. manager/src/main/java/moe/shizuku/manager/home/HomeAdapter.kt
 3. manager/src/main/java/moe/shizuku/manager/home/HomeActivity.kt
-4. Project Handoff.txt (dikemaskini)
+
+### Pembaikan Build (Shizuku_UI_Fix_ThemesOverlay.zip)
+1. manager/src/main/res/values/themes_overlay.xml (tambah parent style ThemeOverlay.Style untuk baiki ralat AAPT2 processReleaseResources)
+2. Project Handoff.txt (dikemaskini)
 
 ## 3. Rekod Status Kerja
 ### Sudah Dilaksanakan
-- Semakan struktur fail (file_tree.txt), 13 fail UI/tema/settings utama, dan 4 fail skrin utama (home_activity.xml, HomeActivity.kt, HomeAdapter.kt, spacing_card_vertical.xml).
-- Penjanaan pakej ZIP Fasa 1 (Shizuku_UI_Fasa1.zip).
-- Penjanaan pakej ZIP Fasa 2 (Shizuku_UI_Fasa2.zip) — Bento Grid 2-lajur, latar gradient Glassmorphism, serta kemas kini Project Handoff.txt.
+- Semakan struktur fail (file_tree.txt), 13 fail UI/tema/settings utama, dan 4 fail skrin utama.
+- Penjanaan pakej ZIP Fasa 1 (Shizuku_UI_Fasa1.zip) dan Fasa 2 (Shizuku_UI_Fasa2.zip).
+- Diagnosis ralat build GitHub Actions (:manager:processReleaseResources — style/ThemeOverlay.Style not found).
+- Penjanaan pakej pembaikan Shizuku_UI_Fix_ThemesOverlay.zip beserta kemas kini Project Handoff.txt.
 
 ### Sedang Dilaksanakan
-- Menunggu pemasangan fail ZIP Fasa 2 ke dalam repositori ~/Shizuku di Termux, semakan kompilasi APK, dan git push.
+- Menunggu pemasangan fail ZIP pembaikan ke dalam ~/Shizuku, git push, dan binaan semula di GitHub Actions.
 
 ### Dalam Perancangan
-- Jalankan ./gradlew :manager:assembleDebug dan baiki jika ada sebarang ralat kompilasi atau UI pada skrin peranti.
+- Sahkan build Release berjaya di GitHub Actions dan uji semua 5 gaya UI pada peranti.

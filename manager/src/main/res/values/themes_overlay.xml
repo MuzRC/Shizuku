@@ -14,8 +14,10 @@
 
     <style name="ThemeOverlay.DynamicColors.Dark" parent="ThemeOverlay.Material3.DynamicColors.Dark.Shizuku"/>
 
+    <style name="ThemeOverlay.Style" parent="ThemeOverlay"/>
+
     <!-- 1. Terminal / Hacker -->
-    <style name="ThemeOverlay.Style.Terminal">
+    <style name="ThemeOverlay.Style.Terminal" parent="ThemeOverlay.Style">
         <item name="android:colorBackground">#000000</item>
         <item name="colorSurface">#050505</item>
         <item name="colorSurfaceContainerLow">#0D0D0D</item>
@@ -30,7 +32,7 @@
     </style>
 
     <!-- 2. Nothing OS (Minimalis Monokrom) -->
-    <style name="ThemeOverlay.Style.Nothing">
+    <style name="ThemeOverlay.Style.Nothing" parent="ThemeOverlay.Style">
         <item name="android:colorBackground">#000000</item>
         <item name="colorSurface">#000000</item>
         <item name="colorSurfaceContainerLow">#0A0A0A</item>
@@ -44,7 +46,7 @@
     </style>
 
     <!-- 3. Bento (Dashboard Moden) -->
-    <style name="ThemeOverlay.Style.Bento">
+    <style name="ThemeOverlay.Style.Bento" parent="ThemeOverlay.Style">
         <item name="shizukuCardCornerRadius">32dp</item>
         <item name="shizukuCardStrokeWidth">0dp</item>
         <item name="shizukuCardStrokeColor">@android:color/transparent</item>
@@ -52,7 +54,7 @@
     </style>
 
     <!-- 4. Glassmorphism -->
-    <style name="ThemeOverlay.Style.Glass">
+    <style name="ThemeOverlay.Style.Glass" parent="ThemeOverlay.Style">
         <item name="android:colorBackground">#0B0E17</item>
         <item name="colorSurface">#0F1424</item>
         <item name="colorSurfaceContainerLow">#1AFFFFFF</item>
