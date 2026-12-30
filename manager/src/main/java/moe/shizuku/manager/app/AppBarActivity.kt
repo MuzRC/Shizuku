@@ -30,26 +30,34 @@ abstract class AppBarActivity : AppActivity() {
         findViewById<Toolbar>(R.id.toolbar)
     }
 
+    private var isToolbarReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         super.setContentView(getLayoutId())
 
         setSupportActionBar(toolbar)
+        isToolbarReady = true
         applyAppBarStyle()
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        toolbar.post { applyToolbarTypography() }
+        if (isToolbarReady) {
+            toolbar.post { applyToolbarTypography() }
+        }
     }
 
     override fun onTitleChanged(title: CharSequence?, color: Int) {
         super.onTitleChanged(title, color)
-        toolbar.post { applyToolbarTypography() }
+        if (isToolbarReady) {
+            toolbar.post { applyToolbarTypography() }
+        }
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val result = super.onPrepareOptionsMenu(menu)
+        if (!isToolbarReady) return result
         val tint = getToolbarAccentTint()
         if (tint != null) {
             for (i in 0 until menu.size()) {

@@ -50,22 +50,24 @@ Pilihan Gaya UI:
 11. manager/src/main/res/layout/home_item_container.xml
 
 ### Fasa 3B (Shizuku_UI_Fasa3B.zip) — Struktur Skrin, AppBar, Kad Status & Bento Grid
-1. manager/src/main/java/moe/shizuku/manager/app/AppBarActivity.kt
+1. manager/src/main/java/moe/shizuku/manager/app/AppBarActivity.kt (dibaiki dalam Shizuku_UI_Fix_AppBarCrash.zip)
 2. manager/src/main/java/moe/shizuku/manager/home/ServerStatusViewHolder.kt
 3. manager/src/main/java/moe/shizuku/manager/home/HomeAdapter.kt
 4. manager/src/main/java/moe/shizuku/manager/home/HomeActivity.kt
-5. Project Handoff.txt (dikemaskini)
+
+### Pembaikan Crash Launch (Shizuku_UI_Fix_AppBarCrash.zip)
+1. manager/src/main/java/moe/shizuku/manager/app/AppBarActivity.kt (tambah kawalan isToolbarReady supaya onTitleChanged tidak akses toolbar sebelum setContentView)
+2. Project Handoff.txt (dikemaskini)
 
 ## 3. Rekod Status Kerja
 ### Sudah Dilaksanakan
-- Fasa 1, Fasa 2, dan pembaikan ThemeOverlay.Style telah dibina dan diuji pada peranti.
-- Audit penuh tangkapan skrin serta semua fail XML/Kotlin berkaitan.
-- Penjanaan pakej ZIP Fasa 3A (Shizuku_UI_Fasa3A.zip — 11 fail XML/aset + Project Handoff.txt).
-- Penjanaan pakej ZIP Fasa 3B (Shizuku_UI_Fasa3B.zip — 4 fail Kotlin penuh + Project Handoff.txt dikemaskini).
+- Fasa 1, Fasa 2, pembaikan ThemeOverlay.Style, Fasa 3A, dan Fasa 3B telah dijana dan dibina.
+- Analisis log crash (shizuku_crash.txt): punca NullPointerException pada AppBarActivity.onTitleChanged semasa super.onCreate sebelum setContentView dilaksanakan.
+- Penjanaan pakej pembaikan Shizuku_UI_Fix_AppBarCrash.zip (AppBarActivity.kt + Project Handoff.txt dikemaskini).
 
 ### Sedang Dilaksanakan
-- Menunggu pemasangan pakej ZIP Fasa 3A & Fasa 3B ke dalam ~/Shizuku di Termux, git push, dan binaan semula APK di GitHub Actions.
+- Menunggu pemasangan pakej pembaikan Shizuku_UI_Fix_AppBarCrash.zip ke dalam ~/Shizuku, git push, dan binaan semula APK di GitHub Actions.
 
 ### Dalam Perancangan
-- Sahkan build Release berjaya di GitHub Actions.
-- Uji kelima-lima gaya UI pada peranti (Default, Terminal, Nothing OS, Bento Grid, Glassmorphism) dan lakukan pelarasan halus jika diperlukan.
+- Sahkan aplikasi Shizuku berjaya dibuka tanpa crash selepas build semula.
+- Uji kesemua 5 gaya UI pada peranti (Default, Terminal, Nothing OS, Bento Grid, Glassmorphism) dan lakukan pelarasan halus jika diperlukan.
